@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wetter-Mix &amp; Statistik</title>
+<meta name="application-name" content="Wetter-Mix">
+<meta name="apple-mobile-web-app-title" content="Wetter-Mix">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0284c7">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230284c7'/%3E%3Ctext x='96' y='136' font-size='116' text-anchor='middle'%3E%F0%9F%8C%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230284c7'/%3E%3Ctext x='96' y='136' font-size='116' text-anchor='middle'%3E%F0%9F%8C%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 10px; background: #f1f5f9; color: #0f172a; }
+  .wrap { max-width: 900px; margin: 0 auto; }
+  .head { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+  .head-top { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+  h1 { margin: 0; font-size: 22px; }
+  .sub { font-size: 12px; color: #475569; margin-top: 4px; }
+  .search { display: flex; gap: 6px; width: 100%; max-width: 340px; }
+  .search input { flex: 1; height: 38px; border: 1.5px solid #94a3b8; border-radius: 8px; padding: 0 10px; font-size: 15px; font-weight: 600; }
+  .search button { height: 38px; padding: 0 14px; background: #0284c7; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+  .tab { flex: 1; min-width: 110px; padding: 10px 8px; background: #e2e8f0; border: 1.5px solid #94a3b8; border-radius: 10px; font-weight: 800; font-size: 13px; text-align: center; cursor: pointer; color: #0f172a; }
+  .tab.active { background: #0284c7; color: #fff; border-color: #0369a1; }
+  .card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+  h2 { margin: 0 0 8px 0; font-size: 17px; }
+  .grid5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+  .metric { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; }
+  .m-lbl { font-size: 12px; font-weight: 700; color: #475569; }
+  .m-val { font-size: 20px; font-weight: 800; margin: 2px 0; }
+  .m-sub { font-size: 12px; color: #334155; font-weight: 600; }
+  .days { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px; }
+  .day { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; }
+  .day-ic { font-size: 26px; margin: 4px 0; }
+  .hot { color: #dc2626; font-weight: 800; }
+  .cold { color: #2563eb; font-weight: 800; }
+  .tbl-wrap { overflow-x: auto; max-height: 360px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+  th { background: #e2e8f0; position: sticky; top: 0; padding: 7px 8px; text-align: left; font-weight: 800; border-bottom: 1.5px solid #94a3b8; }
+  td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; font-variant-numeric: tabular-nums; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+  select, input[type=range] { padding: 4px 8px; border-radius: 6px; border: 1.5px solid #94a3b8; font-weight: 700; }
+  .btn-dl { background: #16a34a; color: #fff; border: none; padding: 10px 14px; border-radius: 9px; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 8px; width: 100%; }
+  .cap { font-size: 11px; color: #475569; line-height: 1.35; margin-top: 10px; background: #fff; padding: 10px; border-radius: 10px; border: 1px solid #cbd5e1; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="head-top">
+      <div><h1 id="titel">🌤️ Wetter-Mix: Aichach-Klingen</h1><div class="sub" id="sub">Lade Wetterdaten...</div></div>
+      <div class="search"><input id="q" placeholder="Ort oder PLZ (leer = Aichach-Klingen)" onkeydown="if(event.key==='Enter')sucheOrt()"><button onclick="sucheOrt()">🔍 Suchen</button></div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="zeigeTab(1,this)">🌤️ Live &amp; Vorhersage</div>
+    <div class="tab" onclick="zeigeTab(2,this)">⏪ Rückblick (1–7 Tage)</div>
+    <div class="tab" onclick="zeigeTab(3,this)">📊 Statistik (ab 2020)</div>
+  </div>
+  <div id="t1"></div>
+  <div id="t2" class="hide"></div>
+  <div id="t3" class="hide"></div>
+  <div class="cap">⚖️ Rechtliche Hinweise, Quellenangaben &amp; Lizenzen (Kostenfreie Nutzung für Privatpersonen, Familie &amp; Freunde ohne API-Schlüssel): 1) Wetterdaten-API: Open-Meteo (Weather Forecast API &amp; Historical Weather API, CC BY 4.0). 2) Wettermodelle &amp; Behördenquellen: Deutscher Wetterdienst (DWD – ICON-D2 / ICON-EU / ICON, § 6 DWD-Gesetz &amp; GeoNutzV, Quelle: Deutscher Wetterdienst); ECMWF (IFS, CC BY 4.0); NOAA (GFS, Public Domain); Copernicus Climate Change Service (C3S – ERA5, CC BY 4.0). 3) Orts- und Geodaten: OpenStreetMap (Nominatim, ODbL – © OpenStreetMap-Mitwirkende).</div>
+</div>
+<script>
+let LAT = 48.4329, LON = 11.1523, ORT_LABEL = "Aichach-Klingen (Ortsmitte)", ORT_KURZ = "Aichach-Klingen";
+let stundenDaten = [], archivDaten = null, rueckTage = 3, wahlJahr = new Date().getFullYear(), topN = 5;
+
+function zeigeTab(nr, el) {
+  [1, 2, 3].forEach(i => document.getElementById("t" + i).classList.toggle("hide", i !== nr));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  el.classList.add("active");
+  if (nr === 3 && !archivDaten) ladeArchiv();
+}
+
+async function sucheOrt() {
+  const q = document.getElementById("q").value.trim();
+  if (!q) {
+    LAT = 48.4329; LON = 11.1523; ORT_LABEL = "Aichach-Klingen (Ortsmitte)"; ORT_KURZ = "Aichach-Klingen";
+    archivDaten = null; ladeWetter(); return;
+  }
+  const teile = q.replace(/-/g, " ").split(/\s+/);
+  const plz = teile.find(t => /^\d{5}$/.test(t)) || "";
+  const ortText = teile.filter(t => !/^\d+$/.test(t)).join(" ").trim();
+  const versuche = [];
+  if (ortText && plz) { versuche.push(`${ortText}, ${plz}`, ortText); }
+  else if (ortText) { if (!ortText.toLowerCase().includes("aichach")) versuche.push(`${ortText}, Aichach`); versuche.push(ortText); }
+  else { versuche.push(q); }
+
+  for (const v of versuche) {
+    try {
+      const r = await fetch(`https://openstreetmap.org{encodeURIComponent(v)}&format=json&addressdetails=1&limit=1&countrycodes=de,at,ch`);
+      const d = await r.json();
+      if (d && d.length) {
+        const it = d[0], adr = it.address || {};
+        const gef = (it.name && !/^\d+$/.test(it.name) ? it.name : "") || adr.suburb || adr.village || adr.hamlet || adr.quarter || adr.town || adr.city || plz;
+        ORT_KURZ = ortText ? ortText.replace(/\b\w/g, c => c.toUpperCase()) : gef;
+        const p = adr.postcode || plz, h = adr.town || adr.city || "";
+        const zus = [p, h.toLowerCase() !== ORT_KURZ.toLowerCase() ? h : ""].filter(Boolean).join(", ");
+        ORT_LABEL = zus ? `${ORT_KURZ} (${zus})` : ORT_KURZ;
+        LAT = parseFloat(it.lat); LON = parseFloat(it.lon);
+        archivDaten = null; ladeWetter(); return;
+      }
+    } catch (e) {}
+  }
+  alert(`'${q}' nicht gefunden – zeige Aichach-Klingen.`);
+}
+
+async function ladeWetter() {
+  document.getElementById("titel").innerText = `🌤️ Wetter-Mix: ${ORT_KURZ}`;
+  document.getElementById("sub").innerText = "Lade Vorhersage & Rückblick...";
+  const url = `https://open-meteo.com{LAT}&longitude=${LON}&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,snowfall,sunshine_duration,wind_speed_10m,wind_gusts_10m&models=icon_seamless,ecmwf_ifs025,gfs_seamless&timezone=Europe%2FBerlin&past_days=7&forecast_days=7`;
+  const res = await fetch(url);
+  const j = await res.json();
+  const hoehe = Math.round(j.elevation || 0);
+  document.getElementById("sub").innerText = `Standort: ${ORT_LABEL} | ${LAT.toFixed(4)}° N, ${LON.toFixed(4)}° E | Höhe: ca. ${hoehe} m ü. NN`;
+
+  const h = j.hourly;
+  const mean3 = (a, b, c) => [a, b, c].filter(v => v !== null && v !== undefined).reduce((s, x, _, arr) => s + x / arr.length, 0);
+  stundenDaten = h.time.map((t, i) => ({
+    time: t,
+    dt: new Date(t),
+    temp: mean3(h.temperature_2m_icon_seamless[i], h.temperature_2m_ecmwf_ifs025[i], h.temperature_2m_gfs_seamless[i]),
+    gef: mean3(h.apparent_temperature_icon_seamless[i], h.apparent_temperature_ecmwf_ifs025[i], h.apparent_temperature_gfs_seamless[i]),
+    regenW: mean3(h.precipitation_probability_icon_seamless[i], h.precipitation_probability_ecmwf_ifs025[i], h.precipitation_probability_gfs_seamless[i]),
+    wind: mean3(h.wind_speed_10m_icon_seamless[i], h.wind_speed_10m_ecmwf_ifs025[i], h.wind_speed_10m_gfs_seamless[i]),
+    boeen: mean3(h.wind_gusts_10m_icon_seamless[i], h.wind_gusts_10m_ecmwf_ifs025[i], h.wind_gusts_10m_gfs_seamless[i]),
+    regen: h.precipitation_icon_seamless[i] || 0,
+    schnee: h.snowfall_icon_seamless[i] || 0,
+    sonne: mean3(h.sunshine_duration_icon_seamless[i], h.sunshine_duration_ecmwf_ifs025[i], h.sunshine_duration_gfs_seamless[i]) / 3600
+  }));
+
+  bauTab1();
+  bauTab2();
+  if (!document.getElementById("t3").classList.contains("hide")) ladeArchiv();
+}
+
+function f1(n) { return n.toFixed(1).replace(".", ","); }
+function f0(n) { return Math.round(n).toString(); }
+
+function bauTab1() {
+  const jetzt = new Date();
+  jetzt.setMinutes(0, 0, 0);
+  const abJetzt = stundenDaten.filter(d => d.dt >= jetzt);
+  const akt = abJetzt[0] || stundenDaten[0];
+  const sym = akt.schnee > 0.1 ? "🌨️ Schneefall" : akt.regen > 0.2 ? "🌧️ Regen" : akt.temp <= 0 ? "❄️ Frost / Kalt" : akt.sonne > 0.5 ? "☀️ Sonnig" : "⛅ Bewölkt";
+
+  const tageDe = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  const tageMap = {};
+  abJetzt.forEach(d => {
+    const k = d.time.slice(0, 10);
+    if (!tageMap[k]) tageMap[k] = [];
+    tageMap[k].push(d);
+  });
+  const tageKeys = Object.keys(tageMap).slice(0, 7);
+
+  let tageHtml = "";
+  tageKeys.forEach(k => {
+    const arr = tageMap[k], dt0 = arr[0].dt;
+    const tMax = Math.max(...arr.map(x => x.temp)), tMin = Math.min(...arr.map(x => x.temp));
+    const gMax = Math.max(...arr.map(x => x.gef)), gMin = Math.min(...arr.map(x => x.gef));
+    const rSum = arr.reduce((s, x) => s + x.regen, 0), rWMax = Math.max(...arr.map(x => x.regenW));
+    const sSum = arr.reduce((s, x) => s + x.schnee, 0), soSum = arr.reduce((s, x) => s + x.sonne, 0);
+    const bMax = Math.max(...arr.map(x => x.boeen));
+    const ic = sSum > 0.5 ? "🌨️" : rSum > 1.5 ? "🌧️" : tMin <= 0 ? "❄️" : soSum > 4 ? "☀️" : "⛅";
+    const lbl = `${tageDe[dt0.getDay()]}, ${String(dt0.getDate()).padStart(2,"0")}.${String(dt0.getMonth()+1).padStart(2,"0")}.`;
+    tageHtml += `<div class="day"><b>${lbl}</b><div class="day-ic">${ic}</div><div><span class="hot">⬆️ ${f1(tMax)}°</span> / <span class="cold">⬇️ ${f1(tMin)}°</span></div><div>Gef. ${f0(gMin)}°..${f0(gMax)}°</div><div>💧 ${f1(rSum)} l/m² (${f0(rWMax)}%)</div><div>☀️ ${f1(soSum)}h | 💨 ${f0(bMax)}</div>${sSum > 0.1 ? `<div>❄️ ${f1(sSum)} cm</div>` : ""}</div>`;
+  });
+
+  let rows48 = "";
+  abJetzt.slice(0, 48).forEach(d => {
+    const z = `${String(d.dt.getDate()).padStart(2,"0")}.${String(d.dt.getMonth()+1).padStart(2,"0")}. ${String(d.dt.getHours()).padStart(2,"0")}:00`;
+    rows48 += `<tr><td>${z}</td><td><b>${f1(d.temp)} °C</b></td><td>${f1(d.gef)} °C</td><td>${f1(d.regen)} l/m² (${f0(d.regenW)}%)</td><td>${f1(d.schnee)} cm</td><td>${f1(d.sonne)} h</td><td>${f0(d.wind)} / ${f0(d.boeen)} km/h</td></tr>`;
+  });
+
+  document.getElementById("t1").innerHTML = `
+    <div class="card"><h2>Aktuell: ${sym}</h2>
+      <div class="grid5">
+        <div class="metric"><div class="m-lbl">🌡️ Temperatur</div><div class="m-val">${f1(akt.temp)} °C</div><div class="m-sub">Gefühlt ${f1(akt.gef)} °C</div></div>
+        <div class="metric"><div class="m-lbl">💧 Niederschlag (DWD)</div><div class="m-val">${f1(akt.regen)} l/m²</div><div class="m-sub">Risiko ${f0(akt.regenW)} %</div></div>
+        <div class="metric"><div class="m-lbl">🌨️ Schneefall (DWD)</div><div class="m-val">${f1(akt.schnee)} cm</div><div class="m-sub">DWD ICON</div></div>
+        <div class="metric"><div class="m-lbl">☀️ Sonnenschein</div><div class="m-val">${f1(akt.sonne)} Std.</div><div class="m-sub">Modell-Mix</div></div>
+        <div class="metric"><div class="m-lbl">💨 Wind / Böen</div><div class="m-val">${f0(akt.wind)} km/h</div><div class="m-sub">Böen bis ${f0(akt.boeen)} km/h</div></div>
+      </div>
+    </div>
+    <div class="card"><h2>📅 7-Tage-Überblick</h2><div class="days">${tageHtml}</div></div>
+    <div class="card"><h2>📈 Stundenverlauf (nächste 48 Stunden)</h2><div class="tbl-wrap"><table><thead><tr><th>Zeit</th><th>Temp</th><th>Gefühlt</th><th>Regen DWD</th><th>Schnee</th><th>Sonne</th><th>Wind / Böen</th></tr></thead><tbody>${rows48}</tbody></table></div></div>`;
+}
+function bauTab2() {
+  const jetzt = new Date();
+  jetzt.setMinutes(0, 0, 0);
+  const verg = stundenDaten.filter(d => d.dt < jetzt);
+  const sub = verg.slice(-rueckTage * 24);
+  if (!sub.length) return;
+
+  const avgT = sub.reduce((s, x) => s + x.temp, 0) / sub.length;
+  const minT = Math.min(...sub.map(x => x.temp));
+  const maxT = Math.max(...sub.map(x => x.temp));
+  const sumR = sub.reduce((s, x) => s + x.regen, 0);
+  const sumS = sub.reduce((s, x) => s + x.schnee, 0);
+  const sumSo = sub.reduce((s, x) => s + x.sonne, 0);
+  const maxB = Math.max(...sub.map(x => x.boeen));
+
+  const tageMap = {};
+  verg.forEach(d => {
+    const k = d.time.slice(0, 10);
+    if (!tageMap[k]) tageMap[k] = [];
+    tageMap[k].push(d);
+  });
+
+  const tageDe = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  const zeilen = Object.keys(tageMap).reverse().map(k => {
+    const a = tageMap[k], dt = a[0].dt;
+    const lbl = tageDe[dt.getDay()] + ", " + String(dt.getDate()).padStart(2, "0") + "." + String(dt.getMonth() + 1).padStart(2, "0") + "." + dt.getFullYear();
+    const m = a.reduce((s, x) => s + x.temp, 0) / a.length;
+    const mn = Math.min(...a.map(x => x.temp));
+    const mx = Math.max(...a.map(x => x.temp));
+    const r = a.reduce((s, x) => s + x.regen, 0);
+    const sn = a.reduce((s, x) => s + x.schnee, 0);
+    const so = a.reduce((s, x) => s + x.sonne, 0);
+    const b = Math.max(...a.map(x => x.boeen));
+    return [lbl, f1(m) + " °C", f1(mn) + " °C", f1(mx) + " °C", f1(r) + " l/m²", f1(sn) + " cm", f1(so) + " h", f0(b) + " km/h"];
+  });
+
+  const c = document.getElementById("t2");
+  c.textContent = "";
+
+  const card1 = document.createElement("div");
+  card1.className = "card";
+  const h2a = document.createElement("h2");
+  h2a.textContent = "⏪ Rückblick: Letzte " + rueckTage + " Tage (DWD-Modell)";
+  card1.appendChild(h2a);
+
+  const ctrl = document.createElement("div");
+  ctrl.className = "ctrl";
+  const sel = document.createElement("select");
+  [1, 2, 3, 4, 5, 6, 7].forEach(n => {
+    const opt = document.createElement("option");
+    opt.value = n;
+    opt.textContent = n === 1 ? "Letzte 24 Std. (1 Tag)" : "Letzte " + n + " Tage";
+    if (n === rueckTage) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  sel.onchange = e => { rueckTage = Number(e.target.value); bauTab2(); };
+  ctrl.appendChild(sel);
+  card1.appendChild(ctrl);
+
+  const grid = document.createElement("div");
+  grid.className = "grid5";
+  [
+    ["🌡️ Ø Temp", f1(avgT) + " °C", "Min " + f1(minT) + "° / Max " + f1(maxT) + "°"],
+    ["💧 Regen (DWD)", f1(sumR) + " l/m²", "Summe Zeitraum"],
+    ["🌨️ Schnee (DWD)", f1(sumS) + " cm", "Summe Zeitraum"],
+    ["☀️ Sonne", f1(sumSo) + " Std.", "Modell-Mix"],
+    ["💨 Max Böe", f0(maxB) + " km/h", "Spitzenböe"]
+  ].forEach(item => {
+    const m = document.createElement("div");
+    m.className = "metric";
+    m.innerHTML = `<div class="m-lbl">${item[0]}</div><div class="m-val">${item[1]}</div><div class="m-sub">${item[2]}</div>`;
+    grid.appendChild(m);
+  });
+  card1.appendChild(grid);
+  c.appendChild(card1);
+
+  const card2 = document.createElement("div");
+  card2.className = "card";
+  const h2b = document.createElement("h2");
+  h2b.textContent = "📅 Tagesbilanz (letzte 7 Tage)";
+  card2.appendChild(h2b);
+  card2.appendChild(baueTabelle(["Datum", "Ø Temp", "Min", "Max", "Regen", "Schnee", "Sonne", "Max Böe"], zeilen));
+  c.appendChild(card2);
+}
+
+function baueTabelle(kopf, zeilen) {
+  const wrap = document.createElement("div");
+  wrap.className = "tbl-wrap";
+  const tbl = document.createElement("table");
+  const thead = document.createElement("thead");
+  const trH = document.createElement("tr");
+  kopf.forEach(k => { const th = document.createElement("th"); th.textContent = k; trH.appendChild(th); });
+  thead.appendChild(trH);
+  tbl.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  zeilen.forEach(z => {
+    const tr = document.createElement("tr");
+    z.forEach(val => { const td = document.createElement("td"); td.textContent = val; tr.appendChild(td); });
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+  wrap.appendChild(tbl);
+  return wrap;
+}
+async function ladeArchiv() {
+  const c = document.getElementById("t3");
+  c.textContent = "Lade Langzeit-Archiv ab 2020...";
+  const ende = new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10);
+  const url = "https://archive-api." + "open-meteo." + `com/v1/archive?latitude=${LAT}&longitude=${LON}&start_date=2020-01-01&end_date=${ende}&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,snowfall_sum,wind_gusts_10m_max,sunshine_duration&timezone=Europe%2FBerlin`;
+  const j = await (await fetch(url)).json();
+  const d = j.daily;
+  archivDaten = d.time.map((t, i) => ({
+    t,
+    dat: t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4),
+    jahr: Number(t.slice(0, 4)),
+    monat: t.slice(5, 7) + "." + t.slice(0, 4),
+    mean: d.temperature_2m_mean[i],
+    max: d.temperature_2m_max[i],
+    min: d.temperature_2m_min[i],
+    regen: d.precipitation_sum[i] || 0,
+    schnee: d.snowfall_sum[i] || 0,
+    wind: d.wind_gusts_10m_max[i] || 0,
+    sonne: (d.sunshine_duration[i] || 0) / 3600
+  })).filter(x => x.mean !== null);
+  bauTab3();
+}
+
+function bauTab3() {
+  const c = document.getElementById("t3");
+  c.textContent = "";
+  if (!archivDaten || !archivDaten.length) return;
+
+  const maxT = archivDaten.reduce((a, b) => b.max > a.max ? b : a);
+  const minT = archivDaten.reduce((a, b) => b.min < a.min ? b : a);
+  const maxR = archivDaten.reduce((a, b) => b.regen > a.regen ? b : a);
+  const maxS = archivDaten.reduce((a, b) => b.schnee > a.schnee ? b : a);
+  const maxSo = archivDaten.reduce((a, b) => b.sonne > a.sonne ? b : a);
+  const maxW = archivDaten.reduce((a, b) => b.wind > a.wind ? b : a);
+
+  const card1 = document.createElement("div");
+  card1.className = "card";
+  const h2a = document.createElement("h2");
+  h2a.textContent = "🏆 Rekorde für " + ORT_KURZ + " (ab 01.01.2020)";
+  card1.appendChild(h2a);
+
+  const grid = document.createElement("div");
+  grid.className = "grid3";
+  [
+    ["🔥 Hitzerekord", f1(maxT.max) + " °C", "am " + maxT.dat],
+    ["❄️ Kälterekord", f1(minT.min) + " °C", "am " + minT.dat],
+    ["🌧️ Meister Regen (Tag)", f1(maxR.regen) + " l/m²", "am " + maxR.dat],
+    ["🌨️ Meister Schnee (Tag)", f1(maxS.schnee) + " cm", "am " + maxS.dat],
+    ["☀️ Meiste Sonne (Tag)", f1(maxSo.sonne) + " Std.", "am " + maxSo.dat],
+    ["💨 Stärkste Sturmböe", f1(maxW.wind) + " km/h", "am " + maxW.dat]
+  ].forEach(item => {
+    const m = document.createElement("div");
+    m.className = "metric";
+    m.innerHTML = `<div class="m-lbl">${item[0]}</div><div class="m-val">${item[1]}</div><div class="m-sub">${item[2]}</div>`;
+    grid.appendChild(m);
+  });
+  card1.appendChild(grid);
+  c.appendChild(card1);
+
+  const jahreMap = {};
+  archivDaten.forEach(x => {
+    if (!jahreMap[x.jahr]) jahreMap[x.jahr] = [];
+    jahreMap[x.jahr].push(x);
+  });
+
+  const jZeilen = Object.keys(jahreMap).sort((a, b) => b - a).map(j => {
+    const a = jahreMap[j];
+    const m = a.reduce((s, x) => s + x.mean, 0) / a.length;
+    const mx = Math.max(...a.map(x => x.max));
+    const mn = Math.min(...a.map(x => x.min));
+    const r = a.reduce((s, x) => s + x.regen, 0);
+    const sn = a.reduce((s, x) => s + x.schnee, 0);
+    const so = a.reduce((s, x) => s + x.sonne, 0);
+    const w = Math.max(...a.map(x => x.wind));
+    return [j, f1(m) + " °C", f1(mx) + " °C", f1(mn) + " °C", f0(r) + " l/m²", f1(sn) + " cm", f0(so) + " h", f0(w) + " km/h"];
+  });
+
+  const card2 = document.createElement("div");
+  card2.className = "card";
+  const h2b = document.createElement("h2");
+  h2b.textContent = "📅 Jahresübersicht (2020 – heute)";
+  card2.appendChild(h2b);
+  card2.appendChild(baueTabelle(["Jahr", "Ø Temp", "Max", "Min", "Regen", "Schnee", "Sonne", "Max Böe"], jZeilen));
+
+  const btn = document.createElement("button");
+  btn.className = "btn-dl";
+  btn.textContent = "📥 Alle Tagesdaten (ab 2020) als Excel/CSV speichern";
+  btn.onclick = () => {
+    const kopf = "Datum;Mittel_C;Max_C;Min_C;Regen_lm2;Schnee_cm;Sonne_Std;Max_Boe_kmh\n";
+    const body = archivDaten.map(x => [x.dat, f1(x.mean), f1(x.max), f1(x.min), f1(x.regen), f1(x.schnee), f1(x.sonne), f1(x.wind)].join(";")).join("\n");
+    const blob = new Blob(["\uFEFF" + kopf + body], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Wetter_Statistik_" + ORT_KURZ + "_ab_2020.csv";
+    a.click();
+  };
+  card2.appendChild(btn);
+  c.appendChild(card2);
+}
+
+ladeWetter();
+</script>
+</body>
+</html>
