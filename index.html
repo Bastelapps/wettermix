@@ -12,33 +12,44 @@
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; padding: 10px; background: #f1f5f9; color: #0f172a; }
-  .wrap { max-width: 900px; margin: 0 auto; }
+  .wrap { max-width: 960px; margin: 0 auto; }
   .card { background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
   .head-top { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
   h1 { margin: 0; font-size: 21px; }
   h2 { margin: 0 0 8px 0; font-size: 16px; }
   .sub { font-size: 12px; color: #475569; margin-top: 4px; }
   .search { display: flex; gap: 6px; width: 100%; max-width: 340px; }
-  .search input { flex: 1; height: 38px; border: 1.5px solid #94a3b8; border-radius: 8px; padding: 0 10px; font-size: 15px; font-weight: 600; }
-  .search button { height: 38px; padding: 0 14px; background: #0284c7; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  .search input { flex: 1; height: 40px; border: 1.5px solid #94a3b8; border-radius: 8px; padding: 0 10px; font-size: 15px; font-weight: 600; }
+  .search button { height: 40px; padding: 0 14px; background: #0284c7; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
-  .tab { flex: 1; min-width: 110px; padding: 10px 8px; background: #e2e8f0; border: 1.5px solid #94a3b8; border-radius: 10px; font-weight: 800; font-size: 13px; text-align: center; cursor: pointer; }
+  .tab { flex: 1; min-width: 115px; padding: 11px 8px; background: #e2e8f0; border: 1.5px solid #94a3b8; border-radius: 10px; font-weight: 800; font-size: 13.5px; text-align: center; cursor: pointer; }
   .tab.active { background: #0284c7; color: #fff; border-color: #0369a1; }
-  .grid5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+  .h-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+  .h-scroll::-webkit-scrollbar { height: 6px; }
+  .h-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+  .metric { flex: 0 0 210px; scroll-snap-align: start; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px 14px; }
+  .m-lbl { font-size: 13.5px; font-weight: 700; color: #475569; }
+  .m-val { font-size: 24px; font-weight: 800; margin: 4px 0; color: #0f172a; }
+  .m-sub { font-size: 13px; color: #334155; font-weight: 600; }
+  .day { flex: 0 0 225px; scroll-snap-align: start; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; text-align: center; font-size: 14px; line-height: 1.45; }
+  .day-head { font-size: 16px; font-weight: 800; color: #0f172a; }
+  .chart-scroll { display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; padding: 10px 4px 6px 4px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; -webkit-overflow-scrolling: touch; }
+  .bar-col { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .bar-val { font-size: 11px; font-weight: 800; color: #0369a1; min-height: 15px; }
+  .bar-box { width: 26px; height: 90px; background: #e2e8f0; border-radius: 6px; display: flex; align-items: flex-end; overflow: hidden; margin: 3px 0; }
+  .bar-fill { width: 100%; background: #0284c7; border-radius: 4px 4px 0 0; transition: height 0.2s; }
+  .bar-fill.snow { background: #38bdf8; }
+  .bar-prob { font-size: 10.5px; font-weight: 700; color: #475569; }
+  .bar-time { font-size: 11px; font-weight: 800; color: #0f172a; margin-top: 2px; }
   .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-  .metric { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px 10px; }
-  .m-lbl { font-size: 12px; font-weight: 700; color: #475569; }
-  .m-val { font-size: 20px; font-weight: 800; margin: 2px 0; }
-  .m-sub { font-size: 12px; color: #334155; font-weight: 600; }
-  .days { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px; }
-  .day { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px; text-align: center; font-size: 12px; }
+  .grid3 .metric { flex: none; }
   .tbl-wrap { overflow-x: auto; max-height: 360px; border: 1px solid #cbd5e1; border-radius: 8px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
-  th { background: #e2e8f0; position: sticky; top: 0; padding: 7px 8px; text-align: left; font-weight: 800; border-bottom: 1.5px solid #94a3b8; }
-  td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+  th { background: #e2e8f0; position: sticky; top: 0; padding: 8px 9px; text-align: left; font-weight: 800; border-bottom: 1.5px solid #94a3b8; }
+  td { padding: 7px 9px; border-bottom: 1px solid #e2e8f0; }
   tr:nth-child(even) td { background: #f8fafc; }
-  select { padding: 5px 9px; border-radius: 7px; border: 1.5px solid #94a3b8; font-weight: 700; margin-bottom: 8px; }
-  .btn-dl { background: #16a34a; color: #fff; border: none; padding: 10px 14px; border-radius: 9px; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 8px; width: 100%; }
+  select { padding: 8px 11px; border-radius: 8px; border: 1.5px solid #94a3b8; font-weight: 800; font-size: 14px; margin-bottom: 10px; background: #f8fafc; }
+  .btn-dl { background: #16a34a; color: #fff; border: none; padding: 11px 14px; border-radius: 9px; font-weight: 800; font-size: 14px; cursor: pointer; margin-top: 8px; width: 100%; }
   .cap { font-size: 11px; color: #475569; line-height: 1.35; }
   .hide { display: none; }
 </style>
@@ -53,7 +64,7 @@
   </div>
   <div class="tabs">
     <div class="tab active" onclick="zeigeTab(1,this)">🌤️ Live &amp; Vorhersage</div>
-    <div class="tab" onclick="zeigeTab(2,this)">⏪ Rückblick (1–7 Tage)</div>
+    <div class="tab" onclick="zeigeTab(2,this)">⏪ Rückblick &amp; Verlauf</div>
     <div class="tab" onclick="zeigeTab(3,this)">📊 Statistik (ab 2020)</div>
   </div>
   <div id="t1"></div>
@@ -67,7 +78,7 @@ const H_FC  = new Array("https:/", new Array("api", "open-meteo", "com").join(".
 const H_AR  = new Array("https:/", new Array("archive-api", "open-meteo", "com").join("."), "v1", "archive").join("/");
 
 let LAT = 48.4329, LON = 11.1523, ORT_LABEL = "Aichach-Klingen (Ortsmitte)", ORT_KURZ = "Aichach-Klingen";
-let stundenDaten = new Array(), archivDaten = null, rueckTage = 3;
+let stundenDaten = new Array(), archivDaten = null, rueckModus = "3";
 
 {
   const c = document.createElement("canvas"); c.width = c.height = 192;
@@ -84,7 +95,8 @@ function zeigeTab(nr, btn) {
   new Array(1, 2, 3).forEach(i => el("t" + i).classList.toggle("hide", i !== nr));
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
   btn.classList.add("active");
-  if (nr === 3 && !archivDaten) ladeArchiv();
+  if (nr === 2 && ["woche", "monat", "jahr"].includes(rueckModus) && !archivDaten) ladeArchiv(true);
+  if (nr === 3 && !archivDaten) ladeArchiv(false);
 }
 
 async function sucheOrt() {
@@ -135,7 +147,7 @@ async function ladeWetter() {
     sonne: mean3(h.sunshine_duration_icon_seamless.at(i), h.sunshine_duration_ecmwf_ifs025.at(i), h.sunshine_duration_gfs_seamless.at(i)) / 3600
   }));
   bauTab1(); bauTab2();
-  if (!el("t3").classList.contains("hide")) ladeArchiv();
+  if (!el("t3").classList.contains("hide")) ladeArchiv(false);
 }
 
 function bauTab1() {
@@ -154,22 +166,36 @@ function bauTab1() {
     const sSum = a.reduce((s, x) => s + x.schnee, 0), soSum = a.reduce((s, x) => s + x.sonne, 0), bMax = Math.max(...a.map(x => x.boeen));
     const ic = sSum > 0.5 ? "🌨️" : rSum > 1.5 ? "🌧️" : tMin <= 0 ? "❄️" : soSum > 4 ? "☀️" : "⛅";
     const lbl = tageDe.at(dt0.getDay()) + ", " + String(dt0.getDate()).padStart(2, "0") + "." + String(dt0.getMonth() + 1).padStart(2, "0") + ".";
-    tageHtml += '<div class="day"><b>' + lbl + '</b><div style="font-size:26px;margin:4px 0">' + ic + '</div><div><b style="color:#dc2626">⬆️ ' + f1(tMax) + '°</b> / <b style="color:#2563eb">⬇️ ' + f1(tMin) + '°</b></div><div>💧 ' + f1(rSum) + ' l/m² (' + f0(rWMax) + '%)</div><div>☀️ ' + f1(soSum) + 'h | 💨 ' + f0(bMax) + '</div></div>';
+    tageHtml += '<div class="day"><div class="day-head">' + lbl + '</div><div style="font-size:32px;margin:6px 0">' + ic + '</div><div><b style="color:#dc2626">⬆️ ' + f1(tMax) + '°</b> / <b style="color:#2563eb">⬇️ ' + f1(tMin) + '°</b></div><div>💧 ' + f1(rSum) + ' l/m² (' + f0(rWMax) + '%)</div><div>☀️ ' + f1(soSum) + ' Std. | 💨 ' + f0(bMax) + ' km/h</div></div>';
   });
 
-  const rows48 = abJetzt.slice(0, 48).map(d => new Array(
+  const next48 = abJetzt.slice(0, 48);
+  const maxNied = Math.max(2, ...next48.map(d => Math.max(d.regen, d.schnee)));
+  let chartHtml = '<div class="chart-scroll">';
+  next48.forEach(d => {
+    const istSchnee = d.schnee > 0.05 && d.schnee >= d.regen;
+    const wert = istSchnee ? d.schnee : d.regen;
+    const hPct = Math.min(100, Math.round((wert / maxNied) * 100));
+    const stdTxt = String(d.dt.getHours()).padStart(2, "0") + "h";
+    const valTxt = wert > 0 ? (istSchnee ? f1(wert) + "cm" : f1(wert)) : "–";
+    chartHtml += '<div class="bar-col"><div class="bar-val">' + valTxt + '</div><div class="bar-box"><div class="bar-fill' + (istSchnee ? ' snow' : '') + '" style="height:' + hPct + '%"></div></div><div class="bar-prob">' + f0(d.regenW) + '%</div><div class="bar-time">' + stdTxt + '</div></div>';
+  });
+  chartHtml += '</div>';
+
+  const rows48 = next48.map(d => new Array(
     String(d.dt.getDate()).padStart(2, "0") + "." + String(d.dt.getMonth() + 1).padStart(2, "0") + ". " + String(d.dt.getHours()).padStart(2, "0") + ":00",
     f1(d.temp) + " °C", f1(d.gef) + " °C", f1(d.regen) + " l/m² (" + f0(d.regenW) + "%)", f1(d.schnee) + " cm", f1(d.sonne) + " h", f0(d.wind) + " / " + f0(d.boeen) + " km/h"
   ));
 
   const c = el("t1");
-  c.innerHTML = '<div class="card"><h2>Aktuell: ' + sym + '</h2><div class="grid5">' +
+  c.innerHTML = '<div class="card"><h2>Aktuell: ' + sym + ' <span style="font-size:12px;font-weight:600;color:#64748b">(➡️ wischen)</span></h2><div class="h-scroll">' +
     '<div class="metric"><div class="m-lbl">🌡️ Temperatur</div><div class="m-val">' + f1(akt.temp) + ' °C</div><div class="m-sub">Gefühlt ' + f1(akt.gef) + ' °C</div></div>' +
     '<div class="metric"><div class="m-lbl">💧 Regen (DWD)</div><div class="m-val">' + f1(akt.regen) + ' l/m²</div><div class="m-sub">Risiko ' + f0(akt.regenW) + ' %</div></div>' +
     '<div class="metric"><div class="m-lbl">🌨️ Schnee (DWD)</div><div class="m-val">' + f1(akt.schnee) + ' cm</div><div class="m-sub">DWD ICON</div></div>' +
     '<div class="metric"><div class="m-lbl">☀️ Sonne</div><div class="m-val">' + f1(akt.sonne) + ' Std.</div><div class="m-sub">Modell-Mix</div></div>' +
     '<div class="metric"><div class="m-lbl">💨 Wind / Böen</div><div class="m-val">' + f0(akt.wind) + ' km/h</div><div class="m-sub">Böen bis ' + f0(akt.boeen) + ' km/h</div></div>' +
-    '</div></div><div class="card"><h2>📅 7-Tage-Überblick</h2><div class="days">' + tageHtml + '</div></div>';
+    '</div></div><div class="card"><h2>📅 7-Tage-Überblick <span style="font-size:12px;font-weight:600;color:#64748b">(➡️ wischen)</span></h2><div class="h-scroll">' + tageHtml + '</div></div>' +
+    '<div class="card"><h2>🌧️ Niederschlag-Vorschau (48 Std. – l/m² &amp; Schnee)</h2>' + chartHtml + '</div>';
 
   const card48 = document.createElement("div"); card48.className = "card";
   const h2 = document.createElement("h2"); h2.textContent = "📈 Stundenverlauf (nächste 48 Stunden)"; card48.appendChild(h2);
@@ -177,8 +203,95 @@ function bauTab1() {
   c.appendChild(card48);
 }
 function bauTab2() {
+  const c = el("t2"); c.textContent = "";
+  const card1 = document.createElement("div"); card1.className = "card";
+  const h2a = document.createElement("h2"); h2a.innerHTML = '⏪ Rückblick &amp; Verlauf <span style="font-size:12px;font-weight:600;color:#64748b">(➡️ wischen)</span>'; card1.appendChild(h2a);
+
+  const sel = document.createElement("select");
+  const optionen = new Array(
+    new Array("1", "Letzte 24 Std. (1 Tag)"),
+    new Array("2", "Letzte 2 Tage"),
+    new Array("3", "Letzte 3 Tage"),
+    new Array("4", "Letzte 4 Tage"),
+    new Array("5", "Letzte 5 Tage"),
+    new Array("6", "Letzte 6 Tage"),
+    new Array("7", "Letzte 7 Tage"),
+    new Array("woche", "📅 Letzte Woche (Mo – So)"),
+    new Array("monat", "🗓️ Letzter Monat (komplett)"),
+    new Array("jahr", "📆 Laufendes Jahr (ab 01.01.)")
+  );
+  optionen.forEach(opt => {
+    const o = document.createElement("option"); o.value = opt.at(0); o.textContent = opt.at(1);
+    if (opt.at(0) === rueckModus) o.selected = true;
+    sel.appendChild(o);
+  });
+  sel.onchange = e => {
+    rueckModus = e.target.value;
+    if (new Array("woche", "monat", "jahr").includes(rueckModus) && !archivDaten) ladeArchiv(true);
+    else bauTab2();
+  };
+  card1.appendChild(sel);
+
+  if (new Array("woche", "monat", "jahr").includes(rueckModus)) {
+    if (!archivDaten) {
+      const info = document.createElement("div"); info.textContent = "Lade Archivdaten..."; card1.appendChild(info); c.appendChild(card1); return;
+    }
+    const jetzt = new Date();
+    let sub = new Array(), titelZeit = "";
+
+    if (rueckModus === "woche") {
+      const tag = (jetzt.getDay() + 6) % 7;
+      const montagDiese = new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate() - tag);
+      const montagLetzte = new Date(montagDiese.getFullYear(), montagDiese.getMonth(), montagDiese.getDate() - 7);
+      const sonntagLetzte = new Date(montagDiese.getFullYear(), montagDiese.getMonth(), montagDiese.getDate() - 1);
+      sub = archivDaten.filter(x => x.dt >= montagLetzte && x.dt <= sonntagLetzte);
+      titelZeit = "Letzte Woche (" + String(montagLetzte.getDate()).padStart(2,"0") + "." + String(montagLetzte.getMonth()+1).padStart(2,"0") + ". – " + String(sonntagLetzte.getDate()).padStart(2,"0") + "." + String(sonntagLetzte.getMonth()+1).padStart(2,"0") + ".)";
+    } else if (rueckModus === "monat") {
+      const m = jetzt.getMonth() === 0 ? 11 : jetzt.getMonth() - 1;
+      const j = jetzt.getMonth() === 0 ? jetzt.getFullYear() - 1 : jetzt.getFullYear();
+      sub = archivDaten.filter(x => x.dt.getMonth() === m && x.dt.getFullYear() === j);
+      const monNamen = new Array("Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember");
+      titelZeit = monNamen.at(m) + " " + j;
+    } else {
+      sub = archivDaten.filter(x => x.jahr === jetzt.getFullYear());
+      titelZeit = "Laufendes Jahr " + jetzt.getFullYear();
+    }
+
+    if (!sub.length) {
+      const info = document.createElement("div"); info.textContent = "Keine Archivdaten für diesen Zeitraum gefunden."; card1.appendChild(info); c.appendChild(card1); return;
+    }
+
+    const avgT = sub.reduce((s, x) => s + x.mean, 0) / sub.length;
+    const minT = Math.min(...sub.map(x => x.min)), maxT = Math.max(...sub.map(x => x.max));
+    const sumR = sub.reduce((s, x) => s + x.regen, 0), sumS = sub.reduce((s, x) => s + x.schnee, 0);
+    const sumSo = sub.reduce((s, x) => s + x.sonne, 0), maxB = Math.max(...sub.map(x => x.wind));
+
+    const grid = document.createElement("div"); grid.className = "h-scroll";
+    new Array(
+      new Array("🌡️ Ø Temp", f1(avgT) + " °C", "Min " + f1(minT) + "° / Max " + f1(maxT) + "°"),
+      new Array("💧 Regen", f1(sumR) + " l/m²", titelZeit),
+      new Array("🌨️ Schnee", f1(sumS) + " cm", titelZeit),
+      new Array("☀️ Sonne", f1(sumSo) + " Std.", titelZeit),
+      new Array("💨 Max Böe", f0(maxB) + " km/h", "Spitzenböe")
+    ).forEach(it => {
+      const m = document.createElement("div"); m.className = "metric"; m.innerHTML = '<div class="m-lbl">' + it.at(0) + '</div><div class="m-val">' + it.at(1) + '</div><div class="m-sub">' + it.at(2) + '</div>'; grid.appendChild(m);
+    });
+    card1.appendChild(grid); c.appendChild(card1);
+
+    const tageDe = new Array("So", "Mo", "Di", "Mi", "Do", "Fr", "Sa");
+    const zeilen = sub.slice().reverse().map(x => new Array(
+      tageDe.at(x.dt.getDay()) + ", " + x.dat, f1(x.mean) + " °C", f1(x.min) + " °C", f1(x.max) + " °C",
+      f1(x.regen) + " l/m²", f1(x.schnee) + " cm", f1(x.sonne) + " h", f0(x.wind) + " km/h"
+    ));
+    const card2 = document.createElement("div"); card2.className = "card";
+    const h2b = document.createElement("h2"); h2b.textContent = "📅 Tageswerte: " + titelZeit; card2.appendChild(h2b);
+    card2.appendChild(baueTabelle(new Array("Datum", "Ø Temp", "Min", "Max", "Regen", "Schnee", "Sonne", "Max Böe"), zeilen));
+    c.appendChild(card2);
+    return;
+  }
+
   const jetzt = new Date(); jetzt.setMinutes(0, 0, 0);
-  const verg = stundenDaten.filter(d => d.dt < jetzt), sub = verg.slice(-rueckTage * 24);
+  const verg = stundenDaten.filter(d => d.dt < jetzt), sub = verg.slice(-Number(rueckModus) * 24);
   if (!sub.length) return;
   const avgT = sub.reduce((s, x) => s + x.temp, 0) / sub.length, minT = Math.min(...sub.map(x => x.temp)), maxT = Math.max(...sub.map(x => x.temp));
   const sumR = sub.reduce((s, x) => s + x.regen, 0), sumS = sub.reduce((s, x) => s + x.schnee, 0), sumSo = sub.reduce((s, x) => s + x.sonne, 0), maxB = Math.max(...sub.map(x => x.boeen));
@@ -192,14 +305,7 @@ function bauTab2() {
       f1(a.reduce((s, x) => s + x.regen, 0)) + " l/m²", f1(a.reduce((s, x) => s + x.schnee, 0)) + " cm", f1(a.reduce((s, x) => s + x.sonne, 0)) + " h", f0(Math.max(...a.map(x => x.boeen))) + " km/h");
   });
 
-  const c = el("t2"); c.textContent = "";
-  const card1 = document.createElement("div"); card1.className = "card";
-  const h2a = document.createElement("h2"); h2a.textContent = "⏪ Rückblick: Letzte " + rueckTage + " Tage (DWD-Modell)"; card1.appendChild(h2a);
-  const sel = document.createElement("select");
-  new Array(1, 2, 3, 4, 5, 6, 7).forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n === 1 ? "Letzte 24 Std. (1 Tag)" : "Letzte " + n + " Tage"; if (n === rueckTage) o.selected = true; sel.appendChild(o); });
-  sel.onchange = e => { rueckTage = Number(e.target.value); bauTab2(); }; card1.appendChild(sel);
-
-  const grid = document.createElement("div"); grid.className = "grid5";
+  const grid = document.createElement("div"); grid.className = "h-scroll";
   new Array(
     new Array("🌡️ Ø Temp", f1(avgT) + " °C", "Min " + f1(minT) + "° / Max " + f1(maxT) + "°"),
     new Array("💧 Regen (DWD)", f1(sumR) + " l/m²", "Summe"),
@@ -227,16 +333,19 @@ function baueTabelle(kopf, zeilen) {
   tbl.appendChild(tbody); wrap.appendChild(tbl); return wrap;
 }
 
-async function ladeArchiv() {
-  const c = el("t3"); c.textContent = "Lade Langzeit-Archiv ab 2020...";
-  const ende = new Date(Date.now() - 5 * 86400000).toISOString().slice(0, 10);
+async function ladeArchiv(ausTab2) {
+  if (!ausTab2) el("t3").textContent = "Lade Langzeit-Archiv ab 2020...";
+  else bauTab2();
+  const ende = new Date(Date.now() - 2 * 86400000).toISOString().slice(0, 10);
   const url = H_AR + "?latitude=" + LAT + "&longitude=" + LON + "&start_date=2020-01-01&end_date=" + ende + "&daily=temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,snowfall_sum,wind_gusts_10m_max,sunshine_duration&timezone=Europe%2FBerlin";
   const d = (await (await fetch(url)).json()).daily;
   archivDaten = d.time.map((t, i) => ({
+    dt: new Date(t + "T12:00:00"),
     dat: t.slice(8, 10) + "." + t.slice(5, 7) + "." + t.slice(0, 4), jahr: Number(t.slice(0, 4)),
     mean: d.temperature_2m_mean.at(i), max: d.temperature_2m_max.at(i), min: d.temperature_2m_min.at(i),
     regen: d.precipitation_sum.at(i) || 0, schnee: d.snowfall_sum.at(i) || 0, wind: d.wind_gusts_10m_max.at(i) || 0, sonne: (d.sunshine_duration.at(i) || 0) / 3600
   })).filter(x => x.mean !== null);
+  bauTab2();
   bauTab3();
 }
 
